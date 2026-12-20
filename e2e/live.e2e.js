@@ -57,11 +57,22 @@ test('installed SDK with simulated provider, transcripts, mute and track cleanup
   });
   await start.click();
   await expect(page.locator('#visual-label')).toHaveText('Listening', { timeout: 9000 });
-  socket.send(JSON.stringify({ type: 'user_transcript', user_transcription_event: { user_transcript: 'Hello' } }));
+  const draft = page.locator('#draft-open');
+  await expect(draft).toBeHidden();
+  const report = 'My laptop disconnects. I haven’t reset it.';
+  socket.send(JSON.stringify({ type: 'user_transcript', user_transcription_event: { user_transcript: report } }));
   socket.send(JSON.stringify({ type: 'agent_response', agent_response_event: { agent_response: '<img src=x>', event_id: 1 } }));
-  await expect(page.locator('.user .message-body')).toHaveText('Hello');
+  await expect(page.locator('.user .message-body')).toHaveText(report);
   await expect(page.locator('.assistant .message-body')).toHaveText('<img src=x>');
   await expect(page.locator('#transcript img')).toHaveCount(0);
+  const tracksBefore = await page.evaluate(() => window.tracks.length);
+  await draft.click();
+  await expect(page.locator('#draft-statements select')).toHaveCount(2);
+  await page.locator('#draft-statements select').last().selectOption('Current result');
+  await expect(page.locator('#draft-text')).toHaveValue('Current result\nI haven’t reset it.');
+  await expect(page.locator('#draft-conversation img')).toHaveCount(0);
+  await page.locator('#draft-close').click();
+  expect(await page.evaluate(() => window.tracks.length)).toBe(tracksBefore);
   await page.getByRole('button', { name: 'Mute', exact: true }).click();
   await expect(page.locator('#visual-label')).toHaveText('Microphone muted');
   await page.getByRole('button', { name: 'Unmute' }).click();
@@ -74,6 +85,8 @@ test('installed SDK with simulated provider, transcripts, mute and track cleanup
 
   await start.click();
   await expect(page.locator('#visual-label')).toHaveText('Listening');
+  await expect(draft).toBeHidden();
+  await expect(page.locator('#draft-text')).toHaveValue('');
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')));
   await released();
   await expect(page.locator('#connection-status')).toHaveText('Session ended');

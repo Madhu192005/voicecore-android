@@ -4,6 +4,7 @@ import '@fontsource/noto-sans-tamil/tamil-400.css';
 import { createLibrary, displayAgentText, renderReferences } from './library.js';
 import { VOICES, validVoiceId } from './config.js';
 import { createHistoryPanel } from './history-panel.js';
+import { createSupportDraft } from './support-draft.js';
 import { createSessionMetrics } from './metrics.js';
 import { createLiveAgent, setupMessage } from './voice.js';
 import { readLanguage, saveLanguage } from './storage.js';
@@ -41,6 +42,7 @@ let active = false;
 let thinking = false;
 let micState = 'off';
 let messages = [];
+const supportDraft = createSupportDraft(() => messages);
 let context = initialContext();
 let metrics = null;
 let sessionInfo = null;
@@ -255,6 +257,7 @@ function appendMessage(role, text, source = null, lang = language.value, referen
   const ids = references?.ids ?? (source && context.topic ? [context.topic] : []);
   const message = { role, text, source, lang, ids };
   messages.push(message);
+  supportDraft.append(message);
   const item = document.createElement('article');
   item.className = 'message ' + role;
   const label = document.createElement('p');
@@ -291,12 +294,14 @@ function startTimer() {
   clearInterval(timerHandle);
   timerHandle = setInterval(updateTimer, 1000);
 }
+function resetTranscript() {
+  messages = [];
+  transcript.replaceChildren(emptyState);
+  supportDraft.clear();
+}
 function startSession() {
   if (active) return;
-  if (messages.length) {
-    messages = [];
-    transcript.replaceChildren(emptyState);
-  }
+  if (messages.length) resetTranscript();
   context = initialContext();
   discarded = false;
   sessionConsent = historyPanel.begin();
@@ -339,8 +344,7 @@ function clearSession() {
   sessionInfo = null;
   metrics = null;
   phase = 'idle';
-  messages = [];
-  transcript.replaceChildren(emptyState);
+  resetTranscript();
   context = initialContext();
   timer.textContent = '00:00';
   renderPerformance();
