@@ -1,7 +1,8 @@
 {
   "appId": "com.madhu.voicecore",
-  "appName": "VoiceCore AI",
+  "appName": "Echo Base AI",
   "webDir": "dist-android",
+  "backgroundColor": "#0A0D17",
   "server": { "hostname": "localhost", "androidScheme": "https", "cleartext": false },
   "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false }
 }

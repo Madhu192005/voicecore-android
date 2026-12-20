@@ -87,10 +87,10 @@ export function sessionDetails(session) {
 export function transcriptText(value) {
   const session = validateSession(value);
   if (!session) throw new Error('Invalid session');
-  const lines = ['VoiceCore AI', sessionDetails(session), 'Duration in minutes and seconds · Language preference at start'];
+  const lines = ['Echo Base AI', sessionDetails(session), 'Duration in minutes and seconds · Language preference at start'];
   const live = session.mode === 'live';
   for (const { role, text, ids } of session.messages) {
-    const label = role === 'user' ? 'You' : live ? 'VoiceCore (Live)' : 'VoiceCore (Sample)';
+    const label = role === 'user' ? 'You' : live ? 'Echo Base AI (Live)' : 'Echo Base AI (Sample)';
     lines.push('', label + ' — ' + text.replace(/\r?\n/g, '\n  '));
     if (ids.length) {
       lines.push(live ? 'Agent-suggested references (retrieval unverified)' : 'Related reading for this scripted sample');
@@ -107,7 +107,7 @@ export function downloadTranscript(session) {
   const file = new Blob(['\uFEFF', transcriptText(session)], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');
-  link.download = 'voicecore-' + new Date(session.startedAt).toISOString().replace(/[:.]/g, '-') + '.txt';
+  link.download = 'echo-base-ai-' + new Date(session.startedAt).toISOString().replace(/[:.]/g, '-') + '.txt';
   link.href = url;
   document.body.append(link);
   link.click();

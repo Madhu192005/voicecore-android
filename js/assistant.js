@@ -259,7 +259,7 @@ function appendMessage(role, text, source = null, lang = language.value, referen
   item.className = 'message ' + role;
   const label = document.createElement('p');
   label.className = 'message-meta';
-  label.textContent = role === 'user' ? 'You' : live ? 'VoiceCore (Live)' : 'VoiceCore · Sample';
+  label.textContent = role === 'user' ? 'You' : live ? 'Echo Base AI (Live)' : 'Echo Base AI · Sample';
   const body = document.createElement('p');
   body.className = 'message-body';
   body.textContent = text;

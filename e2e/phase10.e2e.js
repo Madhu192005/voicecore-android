@@ -19,7 +19,7 @@ test('static pages enforce deployment headers and defer voice downloads until li
     expect(headers['content-security-policy']).toContain("connect-src 'self' wss://api.elevenlabs.io");
     expect(headers['content-security-policy']).not.toMatch(/'unsafe-(inline|eval)'/);
     expect(headers['x-content-type-options']).toBe('nosniff');
-    await expect(page.getByRole('link', { name: 'VoiceCore AI home' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Echo Base AI home' })).toBeVisible();
   }
   await expect(page.getByRole('heading', { name: 'Wi-Fi', level: 3 })).toBeVisible();
   await page.locator('#live-mode').click();

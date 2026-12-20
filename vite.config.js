@@ -38,6 +38,8 @@ export default defineConfig(({ mode }) => {
     preview: (pages || android) ? {} : { headers },
     build: {
       outDir: android ? 'dist-android' : 'dist',
+      // Keep max-width media queries readable by older Android WebViews.
+      cssTarget: android ? 'chrome101' : undefined,
       rollupOptions: {
         input: {
           home: resolve(import.meta.dirname, 'index.html'),

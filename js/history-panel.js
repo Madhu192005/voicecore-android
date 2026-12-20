@@ -22,7 +22,7 @@ export function createHistoryPanel() {
     try {
       if (import.meta.env.MODE === 'android') {
         const { Share } = await import('@capacitor/share');
-        await Share.share({ title: 'VoiceCore transcript', text: transcriptText(session) });
+        await Share.share({ title: 'Echo Base AI transcript', text: transcriptText(session) });
       } else downloadTranscript(session);
     }
     catch { report('Unable to export this transcript. Check the session and browser download settings.'); }
@@ -100,7 +100,7 @@ export function createHistoryPanel() {
   });
   search.addEventListener('input', render);
   clear.addEventListener('click', () => {
-    if (!confirm('Delete all saved VoiceCore conversations from this browser? This cannot be undone.')) return;
+    if (!confirm('Delete all saved Echo Base AI conversations from this browser? This cannot be undone.')) return;
     try {
       store.clear();
       search.value = '';

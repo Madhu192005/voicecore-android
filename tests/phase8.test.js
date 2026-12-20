@@ -106,10 +106,12 @@ describe('device history', () => {
   });
   it('exports scripts, speakers, session details and only approved links', () => {
     const text = transcriptText(session());
-    for (const part of ['Live Voice', 'Hindi', '02:05', 'You — आवाज़', 'VoiceCore (Live) — ஒலி',
+    expect(text.split('\n')[0]).toBe('Echo Base AI');
+    for (const part of ['Live Voice', 'Hindi', '02:05', 'You — आवाज़', 'Echo Base AI (Live) — ஒலி',
       'Agent-suggested references (retrieval unverified)', 'https://support.microsoft.com/']) expect(text).toContain(part);
     expect(text).not.toContain('unknown');
     const local = transcriptText({...session(),mode:'local'});
+    expect(local).toContain('Echo Base AI (Sample)');
     expect(local).toContain('scripted sample');
     expect(local).not.toContain('Agent-suggested');
   });
