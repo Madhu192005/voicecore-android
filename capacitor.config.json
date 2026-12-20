@@ -1,0 +1,7 @@
+{
+  "appId": "com.madhu.voicecore",
+  "appName": "VoiceCore AI",
+  "webDir": "dist-android",
+  "server": { "hostname": "localhost", "androidScheme": "https", "cleartext": false },
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false }
+}

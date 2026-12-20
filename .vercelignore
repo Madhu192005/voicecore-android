@@ -1,0 +1,15 @@
+/*
+!package.json
+!package-lock.json
+!index.html
+!assistant.html
+!vite.config.js
+!vercel.json
+!assets/
+!css/
+!js/
+!public/
+**/.env*
+**/node_modules/
+**/checkpoint-*/
+**/*.log

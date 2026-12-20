@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0d17">
+  <link rel="icon" type="image/svg+xml" href="/assets/voicecore.svg">
+  <title>Assistant | VoiceCore AI</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <script type="module" src="/js/assistant.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html" aria-label="VoiceCore AI home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>VoiceCore <span class="brand-ai">AI</span></a>
+      <nav aria-label="Main navigation"><a href="./index.html" class="text-link" aria-label="Home">← Home</a></nav>
+      <span class="pill mode-pill"><span class="signal-dot"></span> <span id="mode-label">Local Demo</span></span>
+    </div>
+  </header>
+  <main id="main" class="container workspace">
+    <section class="workspace-heading">
+      <div><h1>Assistant workspace</h1><p>Switching modes ends the session and clears the transcript. <a class="text-link" href="#knowledge">Browse support topics ↓</a></p></div>
+      <div class="language-control"><label for="language">Demo reply language</label><select id="language"><option value="en">English</option><option value="hi" lang="hi">हिन्दी · Hindi</option><option value="ta" lang="ta">தமிழ் · Tamil</option><option value="hinglish">Hinglish</option></select></div>
+    </section>
+    <div class="mode-switch" role="group" aria-label="Conversation mode">
+      <button type="button" id="local-mode" aria-pressed="true">Local Demo</button>
+      <button type="button" id="live-mode" aria-pressed="false">Live Voice</button>
+    </div>
+    <div id="live-preferences" hidden>
+      <label>Live voice preset
+        <select id="live-voice" aria-describedby="preset-help">
+          <option value="default">Agent Default</option>
+          <option value="male" disabled>Indian Male</option>
+          <option value="female" disabled>Indian Female</option>
+        </select>
+      </label>
+      <label>Live language
+        <select id="live-language" aria-describedby="preset-help">
+          <option value="auto">Auto</option><option value="en">English</option>
+          <option value="hi" lang="hi">हिन्दी · Hindi</option><option value="hinglish">Hinglish</option>
+          <option value="ta" lang="ta">தமிழ் · Tamil</option>
+        </select>
+      </label>
+      <p id="preset-help" class="microcopy">Disabled voices need a public voice ID. Auto uses the agent’s language settings. Hinglish requests mixed Hindi and English.</p>
+    </div>
+    <div class="demo-banner" id="live-notice" role="note" hidden><span class="info-icon" aria-hidden="true">i</span><p><strong>Live Voice sends audio and conversation data to ElevenLabs.</strong> Avoid sharing sensitive information. Deleting device history does not delete provider records. Speech recognition and reply languages depend on the agent.</p></div>
+    <div class="demo-banner" id="local-notice" role="note"><span class="info-icon" aria-hidden="true">i</span><p><strong>Local Demo.</strong> Replies are built-in samples, without a live AI connection. Microphone testing visualizes sound on this device and does not transcribe or send audio.</p></div>
+    <div class="history-controls">
+      <label><input id="save-history" type="checkbox" autocomplete="off" aria-describedby="history-help"> Save completed conversations on this device</label>
+      <a href="#history" class="text-link">View history ↓</a>
+    </div>
+    <p id="history-help" class="microcopy">Opt in before starting. This browser keeps the latest 20 transcripts and references without audio. Anyone using this browser profile can read them. Turning saving off keeps existing history.</p>
+    <p id="history-status" role="status" hidden></p>
+    <p id="cleanup" class="inline-message" role="status" hidden></p>
+    <div class="workspace-grid">
+      <section class="surface voice-panel" aria-labelledby="voice-heading">
+        <div class="panel-header"><div><h2 id="voice-heading">Voice session</h2><span id="connection-status" class="status-text" role="status">Ready to start</span></div><span id="timer" class="timer">00:00</span></div>
+        <div id="visual-area" class="visual-area" data-state="idle">
+          <canvas id="voice-canvas" aria-hidden="true"></canvas>
+          <div class="visual-status"><span class="signal-dot"></span><span id="visual-label" aria-live="off">Standby</span></div>
+        </div>
+        <div class="voice-controls">
+          <button id="session-button" aria-describedby="mic-help" class="button button-primary" type="button">Start demo</button>
+          <button id="mic-button" class="button button-outline" type="button" disabled>Test microphone</button>
+        </div>
+        <p class="microcopy control-note" id="mic-help">Start a demo session to preview microphone audio.</p>
+        <p id="voice-message" class="inline-message" role="status" hidden></p>
+        <div class="panel-divider"></div>
+        <div class="topic-section"><h3>Suggested questions</h3><div id="suggestions" class="suggestions"></div></div>
+      </section>
+      <section class="surface transcript-panel" aria-labelledby="transcript-heading">
+        <div class="panel-header"><div><h2 id="transcript-heading">Conversation</h2><span id="message-count" class="status-text">No messages yet</span></div><button type="button" id="clear-button" class="button button-quiet" disabled>Clear</button></div>
+        <button type="button" id="export-current" class="inline-button" disabled>Download transcript (.txt)</button>
+        <div id="transcript" tabindex="0" class="transcript" role="log" aria-label="Conversation messages" aria-live="polite" aria-relevant="additions text">
+          <div id="empty-state" class="empty-state"><div class="empty-symbol" aria-hidden="true"><span></span><span></span><span></span></div><h3>Ask your first question</h3><p>Try a suggested topic or type a message below. Your conversation stays in this session.</p></div>
+        </div>
+        <div class="composer-area">
+          <form id="message-form" class="composer"><label class="sr-only" for="message-input">Your question</label><input id="message-input" dir="auto" name="message" type="text" maxlength="500" autocomplete="off" placeholder="Ask a Windows support question…" required><button id="send-button" type="submit" class="send-button" aria-label="Send message"><span aria-hidden="true">↑</span></button></form>
+          <div class="composer-meta"><span>Scripted replies</span><button id="repeat-button" class="inline-button" type="button" disabled>Read last reply</button></div>
+          <p id="playback-message" class="microcopy" role="status" hidden></p>
+        </div>
+      </section>
+    </div>
+    <section class="surface" id="performance" aria-labelledby="performance-heading">
+      <div class="panel-header">
+        <h2 id="performance-heading">Session performance</h2>
+        <span id="metric-mode" class="pill">Local Demo</span>
+      </div>
+      <div class="metric-summary">
+        <span>Duration <strong id="metric-duration">00:00</strong></span>
+        <span>Completed turns <strong id="metric-turns">0</strong></span>
+      </div>
+      <p id="metric-note" class="microcopy"></p>
+      <table id="latencies" hidden aria-describedby="metric-note">
+        <caption class="sr-only">Time from final user transcript to each SDK event</caption>
+        <thead><tr><th scope="col">Latency</th><th scope="col">First text</th><th scope="col">Speaking onset</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Latest</th><td id="text-latest"></td><td id="speech-latest"></td></tr>
+          <tr><th scope="row">Average</th><td id="text-average"></td><td id="speech-average"></td></tr>
+          <tr><th scope="row">Median</th><td id="text-median"></td><td id="speech-median"></td></tr>
+          <tr><th scope="row">Valid samples</th><td id="text-count"></td><td id="speech-count"></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="history" class="surface" aria-labelledby="history-heading" tabindex="-1">
+      <div class="panel-header"><h2 id="history-heading">Conversation history</h2>
+        <button type="button" class="button button-quiet" id="clear-history" disabled>Clear all history</button>
+      </div>
+      <label class="sr-only" for="history-search">Search conversations</label>
+      <input type="search" id="history-search" placeholder="Search conversations" autocomplete="off" dir="auto" maxlength="150">
+      <p id="history-count" class="microcopy" role="status"></p>
+      <div id="history-list"></div>
+    </section>
+    <section id="knowledge" class="surface" aria-labelledby="knowledge-heading">
+      <div class="panel-header">
+        <div><h2 id="knowledge-heading">Windows support library</h2><p class="status-text" id="library-hint"></p></div>
+        <label for="topic-search" class="sr-only">Search support topics</label>
+        <input type="search" id="topic-search" placeholder="Search topics or questions" dir="auto" maxlength="100">
+      </div>
+      <p id="topic-count" class="microcopy" role="status"></p>
+      <div id="references" hidden>
+        <h3>Configured in ElevenLabs</h3>
+        <div class="source-grid"></div>
+      </div>
+      <div id="library-other">
+        <h3 hidden>Additional articles · Agent setup unconfirmed</h3>
+        <div class="source-grid"></div>
+      </div>
+    </section>
+    <p class="privacy-note"><strong>Privacy:</strong> Local Demo remembers your language preference. Transcript storage requires opt-in. Clear removes the on-screen session. Delete saved copies in history. The demo does not call ElevenLabs.</p>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>VoiceCore AI</span><span>Portfolio MVP</span></div></footer>
+</body>
+</html>
